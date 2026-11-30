@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="No periods logged yet">
+  <rect x="40" y="30" width="120" height="100" rx="14" fill="#FFFDFB" stroke="#E8C4CE" stroke-width="3"/>
+  <rect x="40" y="30" width="120" height="26" rx="14" fill="#F6D6DF"/>
+  <rect x="40" y="44" width="120" height="12" fill="#F6D6DF"/>
+  <circle cx="70" cy="78" r="7" fill="#F2B8C6"/>
+  <circle cx="100" cy="78" r="7" fill="#E8C4CE"/>
+  <circle cx="130" cy="78" r="7" fill="#E8C4CE"/>
+  <circle cx="70" cy="104" r="7" fill="#E8C4CE"/>
+  <circle cx="100" cy="104" r="7" fill="#D9B3E0"/>
+  <path d="M150 118a14 14 0 1 0 0-24 16 16 0 0 1 0 24z" fill="#C9B8E8"/>
+  <circle cx="52" cy="24" r="3" fill="#C9B8E8"/>
+  <circle cx="166" cy="40" r="2.5" fill="#F2B8C6"/>
+</svg>

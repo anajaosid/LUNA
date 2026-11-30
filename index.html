@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Luna — Period &amp; Cycle Tracker</title>
+  <meta name="description" content="Luna is a private, offline-first menstrual health and period tracker. Your data stays on your device.">
+  <meta name="theme-color" content="#FFF8F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A1418" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Luna">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- ============ ICON SPRITE (inline, works offline) ============ -->
+<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.2H9v5.2H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.8h17M8 3.2v3.4M16 3.2v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M19.6 12a7.6 7.6 0 1 1-2.4-5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M19.9 3.6v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><path d="M5.5 4.5A1.5 1.5 0 0 1 7 3h11.5v15.5H7A1.5 1.5 0 0 0 5.5 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M5.5 20A1.5 1.5 0 0 1 7 18.5h11.5V21H7a1.5 1.5 0 0 1-1.5-1z" fill="currentColor" opacity=".22"/><path d="M9.2 7.5h6M9.2 11h4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-wellness" viewBox="0 0 24 24"><path d="M12 20.2s-7.4-4.3-7.4-9.6a4.1 4.1 0 0 1 7.4-2.4 4.1 4.1 0 0 1 7.4 2.4c0 5.3-7.4 9.6-7.4 9.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 20.2s-7.4-4.3-7.4-9.6a4.1 4.1 0 0 1 7.4-2.4 4.1 4.1 0 0 1 7.4 2.4c0 5.3-7.4 9.6-7.4 9.6z" fill="currentColor" opacity=".16"/></symbol>
+  <symbol id="i-insights" viewBox="0 0 24 24"><path d="M4.5 19.5v-6M9.8 19.5V8.6M15.2 19.5v-8.3M20.5 19.5V5.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.4 13 5a7.6 7.6 0 0 1 2 .8l1.8-.4 1.5 2.6-1.1 1.5a7.6 7.6 0 0 1 0 2.2l1.1 1.5-1.5 2.6-1.8-.4a7.6 7.6 0 0 1-2 .8l-1 1.6h-3l-1-1.6a7.6 7.6 0 0 1-2-.8l-1.8.4L3.7 13l1.1-1.5a7.6 7.6 0 0 1 0-2.2L3.7 7.8l1.5-2.6 1.8.4a7.6 7.6 0 0 1 2-.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.6 9.4 17 19.2 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.4 17.6h11.2c-1.3-1.2-1.9-2.6-1.9-4.6v-2a3.7 3.7 0 0 0-7.4 0v2c0 2-.6 3.4-1.9 4.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.2 20.2a1.9 1.9 0 0 0 3.6 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.4" width="14" height="10" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10M8.2 10.6 12 14.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17.6v1.2A1.7 1.7 0 0 0 6.7 20.5h10.6a1.7 1.7 0 0 0 1.7-1.7v-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 14.4V4.4M8.2 8.2 12 4.4l3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17.6v1.2A1.7 1.7 0 0 0 6.7 20.5h10.6a1.7 1.7 0 0 0 1.7-1.7v-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 7.2h14.4M9.2 7.2V5.4a1.6 1.6 0 0 1 1.6-1.6h2.4a1.6 1.6 0 0 1 1.6 1.6v1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.6 7.2 7.5 19a1.7 1.7 0 0 0 1.7 1.5h5.6a1.7 1.7 0 0 0 1.7-1.5l.9-11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M10.4 10.8v6M13.6 10.8v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3.6s5.6 5.6 5.6 9.7a5.6 5.6 0 0 1-11.2 0C6.4 9.2 12 3.6 12 3.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 17.8a4.5 4.5 0 0 0 4.2-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.6A7.6 7.6 0 0 1 9.4 5 7.8 7.8 0 1 0 19 14.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><rect x="3.2" y="8.6" width="17.6" height="6.8" rx="3.4" transform="rotate(-45 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.2 9.2l5.6 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.4l1.9 5.1 5.1 1.9-5.1 1.9L12 17.4l-1.9-5.1L5 10.4l5.1-1.9s2.9-5.1 1.9-5.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.4 16.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.6 19.4l.7-3.6L15.9 5.2a1.8 1.8 0 0 1 2.5 0l.4.4a1.8 1.8 0 0 1 0 2.5L8.2 18.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.4 6.8 17.2 9.6" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2 21 19.4H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.6v4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10.8v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.15" fill="currentColor"/></symbol>
+  <symbol id="i-shoe" viewBox="0 0 24 24"><path d="M3.4 15.8h17.2v1.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.4 15.8c0-2.2 1.4-3.4 3.2-3.9l2.4-.6 1.2-2.9 2.4 1 1.2-1.6 2.8 1.6c2.4.9 3.6 2.4 4 4.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.6S4.8 15.4 4.8 10.2a3.9 3.9 0 0 1 7.2-2.2 3.9 3.9 0 0 1 7.2 2.2c0 5.2-7.2 9.4-7.2 9.4z" fill="currentColor"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M12 6.6V12l3.6 2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 3.2c2 0 3.4 1.6 3.4 3.6S13.9 10 12 10s-3.4-1.2-3.4-3.2S10 3.2 12 3.2zM12 20.8c-2 0-3.4-1.6-3.4-3.6S10.1 14 12 14s3.4 1.2 3.4 3.2-1.4 3.6-3.4 3.6zM3.2 12c0-2 1.6-3.4 3.6-3.4S10 10.1 10 12s-1.2 3.4-3.2 3.4S3.2 14 3.2 12zM20.8 12c0 2-1.6 3.4-3.6 3.4S14 13.9 14 12s1.2-3.4 3.2-3.4 3.6 1.4 3.6 3.4z" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+</svg>
+
+<!-- ============ LOADING SPLASH ============ -->
+<div id="boot-splash" class="boot-splash" role="status" aria-live="polite">
+  <img src="assets/logo.svg" alt="" width="72" height="72" class="boot-logo">
+  <p class="boot-title">Luna</p>
+  <p class="boot-sub">Preparing your private space…</p>
+</div>
+
+<!-- ============ LOCK SCREEN ============ -->
+<div id="lock-screen" class="lock-screen" hidden>
+  <div class="lock-inner">
+    <img src="assets/logo.svg" alt="" width="64" height="64">
+    <h1 class="lock-title">Luna is locked</h1>
+    <p class="lock-sub">Enter your PIN to continue</p>
+    <form id="unlock-form" class="lock-form" novalidate>
+      <label class="sr-only" for="unlock-pin">PIN code</label>
+      <input id="unlock-pin" class="pin-input" type="password" inputmode="numeric" autocomplete="off"
+             maxlength="8" pattern="[0-9]*" placeholder="••••" aria-describedby="unlock-error">
+      <p id="unlock-error" class="field-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block">Unlock</button>
+    </form>
+    <p class="lock-note">Your PIN is stored only on this device. Luna cannot recover it.</p>
+  </div>
+</div>
+
+<div class="app-shell" id="app-shell" hidden>
+  <!-- ============ HEADER ============ -->
+  <header class="app-header" id="app-header">
+    <div class="header-brand">
+      <img src="assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <div class="brand-text">
+        <span class="brand-name">Luna</span>
+        <span class="brand-date" id="header-date">—</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-lock-now" title="Lock Luna" aria-label="Lock Luna" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-quick-settings" title="Settings" aria-label="Open settings">
+        <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <!-- ================= HOME ================= -->
+    <section id="view-home" class="view" data-view="home" aria-labelledby="home-heading" hidden>
+      <h1 class="sr-only" id="home-heading">Home</h1>
+      <div id="home-hero" class="hero-wrap"></div>
+      <div class="quick-actions" id="home-quick-actions">
+        <button class="quick-btn quick-btn-primary" id="btn-log-period">
+          <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-droplet"/></svg></span>
+          <span class="quick-label">Log period</span>
+        </button>
+        <button class="quick-btn" id="btn-quick-journal">
+          <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-journal"/></svg></span>
+          <span class="quick-label">Today's journal</span>
+        </button>
+        <button class="quick-btn" id="btn-quick-water">
+          <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-droplet"/></svg></span>
+          <span class="quick-label">Add a glass</span>
+        </button>
+        <button class="quick-btn" id="btn-quick-wellness">
+          <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-wellness"/></svg></span>
+          <span class="quick-label">Wellness</span>
+        </button>
+      </div>
+      <div id="home-observations" class="stack-gap"></div>
+      <div id="home-fertile"></div>
+      <div id="home-symptoms"></div>
+      <div id="home-reminders"></div>
+      <div class="disclaimer-card" id="home-disclaimer"></div>
+    </section>
+
+    <!-- ================= CALENDAR ================= -->
+    <section id="view-calendar" class="view" data-view="calendar" aria-labelledby="calendar-heading" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="calendar-heading">Calendar</h1>
+        <button class="btn btn-ghost btn-sm" id="btn-cal-today">Today</button>
+      </div>
+      <div id="calendar-late-banner"></div>
+      <div class="card cal-card">
+        <div class="cal-toolbar">
+          <button class="icon-btn" id="cal-prev" aria-label="Previous month">
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+          </button>
+          <div class="cal-title-wrap">
+            <h2 class="cal-month" id="cal-month-label" aria-live="polite">—</h2>
+            <button class="cal-year-btn" id="cal-jump-today" hidden>Back to today</button>
+          </div>
+          <button class="icon-btn" id="cal-next" aria-label="Next month">
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+          </button>
+        </div>
+        <div class="cal-weekdays" id="cal-weekdays" aria-hidden="true"></div>
+        <div class="cal-grid" id="cal-grid" role="grid" aria-labelledby="cal-month-label"></div>
+        <div class="cal-legend" id="cal-legend"></div>
+      </div>
+      <div id="calendar-day-panel"></div>
+      <div class="card" id="calendar-history-card">
+        <h2 class="card-title">Recent cycle history</h2>
+        <div id="calendar-history"></div>
+      </div>
+    </section>
+
+    <!-- ================= CYCLE ================= -->
+    <section id="view-cycle" class="view" data-view="cycle" aria-labelledby="cycle-heading" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="cycle-heading">Your cycle</h1>
+      </div>
+      <div id="cycle-summary"></div>
+      <h2 class="section-title">Cycle phases</h2>
+      <div id="cycle-phases" class="phase-accordion"></div>
+      <h2 class="section-title">Cycle history</h2>
+      <div class="card" id="cycle-history-card">
+        <div id="cycle-history"></div>
+      </div>
+      <div class="card card-note" id="cycle-disclaimer"></div>
+    </section>
+
+    <!-- ================= JOURNAL ================= -->
+    <section id="view-journal" class="view" data-view="journal" aria-labelledby="journal-heading" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="journal-heading">Journal</h1>
+        <span class="pill pill-soft" id="journal-date-pill">Today</span>
+      </div>
+      <div class="card">
+        <div class="field-row">
+          <div class="field grow">
+            <label class="field-label" for="journal-date">Entry date</label>
+            <input class="input" type="date" id="journal-date">
+          </div>
+          <div class="field-grow-spacer"></div>
+        </div>
+        <p class="field-hint" id="journal-date-hint">You are editing today's entry.</p>
+      </div>
+
+      <form id="journal-form" class="stack-gap" novalidate>
+        <fieldset class="card fieldset">
+          <legend class="card-title">How are you feeling today?</legend>
+          <div class="mood-grid" id="mood-grid" role="radiogroup" aria-label="Mood"></div>
+        </fieldset>
+
+        <fieldset class="card fieldset">
+          <legend class="card-title">Symptoms</legend>
+          <p class="field-hint">Select all that apply.</p>
+          <div class="chip-wrap" id="symptom-chips"></div>
+          <div class="field" id="symptom-other-wrap">
+            <label class="field-label" for="symptom-other">Other symptom</label>
+            <div class="inline-form">
+              <div class="field grow" style="margin:0">
+                <input class="input" type="text" id="symptom-other" maxlength="60" placeholder="e.g. dizziness">
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="symptom-add-other">Add</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="card fieldset">
+          <legend class="card-title">Pain</legend>
+          <div class="field">
+            <label class="field-label" for="pain-range">Pain intensity <span class="range-value" id="pain-value">0</span>/10</label>
+            <input class="range" type="range" id="pain-range" min="0" max="10" step="1" value="0">
+          </div>
+          <div class="field">
+            <span class="field-label" id="pain-loc-label">Pain location</span>
+            <div class="chip-wrap chip-wrap-sm" id="pain-locations" role="group" aria-labelledby="pain-loc-label"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="card fieldset">
+          <legend class="card-title">Body observations</legend>
+          <div class="field">
+            <label class="field-label" for="journal-flow">Flow</label>
+            <select class="select" id="journal-flow">
+              <option value="">Not recorded</option>
+              <option value="none">No bleeding</option>
+              <option value="spotting">Spotting</option>
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="heavy">Heavy</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="journal-discharge">Discharge</label>
+            <select class="select" id="journal-discharge">
+              <option value="">Not recorded</option>
+              <option value="none">None / dry</option>
+              <option value="sticky">Sticky</option>
+              <option value="creamy">Creamy</option>
+              <option value="watery">Watery</option>
+              <option value="eggwhite">Egg-white / stretchy</option>
+              <option value="unusual">Unusual color or odor</option>
+            </select>
+          </div>
+          <div class="toggle-list">
+            <label class="toggle-row"><span>Acne</span><input type="checkbox" id="journal-acne" class="switch"></label>
+            <label class="toggle-row"><span>Headache</span><input type="checkbox" id="journal-headache" class="switch"></label>
+            <label class="toggle-row"><span>Bloating</span><input type="checkbox" id="journal-bloating" class="switch"></label>
+            <label class="toggle-row"><span>Breast tenderness</span><input type="checkbox" id="journal-breast" class="switch"></label>
+          </div>
+          <div class="field">
+            <label class="field-label" for="journal-energy">Energy level</label>
+            <select class="select" id="journal-energy">
+              <option value="">Not recorded</option>
+              <option value="very-low">Very low</option>
+              <option value="low">Low</option>
+              <option value="okay">Okay</option>
+              <option value="good">Good</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset class="card fieldset">
+          <legend class="card-title">Private notes</legend>
+          <div class="field">
+            <label class="sr-only" for="journal-notes">Private notes</label>
+            <textarea class="input textarea" id="journal-notes" rows="4" maxlength="2000"
+                      placeholder="Anything you want to remember about today…"></textarea>
+            <p class="field-hint"><span id="notes-count">0</span>/2000 · Stored only on this device.</p>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-block" id="journal-save">Save entry</button>
+          <button type="button" class="btn btn-ghost btn-block" id="journal-delete" hidden>Delete this entry</button>
+        </div>
+      </form>
+
+      <h2 class="section-title">Recent entries</h2>
+      <div id="journal-history"></div>
+    </section>
+
+    <!-- ================= WELLNESS ================= -->
+    <section id="view-wellness" class="view" data-view="wellness" aria-labelledby="wellness-heading" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="wellness-heading">Wellness</h1>
+        <span class="pill pill-soft" id="wellness-date-pill">Today</span>
+      </div>
+      <div class="wellness-note">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <p>Wellness supports your cycle tracking — it never replaces it. Everything here is optional.</p>
+      </div>
+
+      <!-- Water -->
+      <section class="card" aria-labelledby="water-title">
+        <div class="card-head">
+          <h2 class="card-title" id="water-title">
+            <svg class="icon icon-inline" aria-hidden="true"><use href="#i-droplet"/></svg> Water
+          </h2>
+          <span class="pill" id="water-total-pill">0 / 8 glasses</span>
+        </div>
+        <div class="water-visual" id="water-visual" aria-hidden="true"></div>
+        <div class="progress-bar" role="progressbar" aria-labelledby="water-title"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="water-progress">
+          <span class="progress-fill" id="water-progress-fill"></span>
+        </div>
+        <p class="water-status" id="water-status" aria-live="polite">No water logged yet today.</p>
+        <div class="btn-row">
+          <button class="btn btn-soft btn-sm" data-water-add="1">+1 glass</button>
+          <button class="btn btn-soft btn-sm" data-water-add="2">+2 glasses</button>
+          <button class="btn btn-soft btn-sm" data-water-add="3">+3 glasses</button>
+          <button class="btn btn-ghost btn-sm" id="water-undo">Undo</button>
+        </div>
+        <div class="goal-row">
+          <label class="field-label" for="water-goal">Daily goal</label>
+          <div class="stepper" role="group" aria-labelledby="water-goal">
+            <button class="stepper-btn" id="water-goal-minus" aria-label="Decrease water goal">−</button>
+            <output class="stepper-value" id="water-goal-value">8 glasses</output>
+            <button class="stepper-btn" id="water-goal-plus" aria-label="Increase water goal">+</button>
+          </div>
+        </div>
+        <h3 class="card-subtitle">Last 7 days</h3>
+        <div class="mini-bars" id="water-week" aria-label="Water intake for the last seven days"></div>
+      </section>
+
+      <!-- Sleep -->
+      <section class="card" aria-labelledby="sleep-title">
+        <div class="card-head">
+          <h2 class="card-title" id="sleep-title"><svg class="icon icon-inline" aria-hidden="true"><use href="#i-moon"/></svg> Sleep</h2>
+          <span class="pill" id="sleep-pill">Not logged</span>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="sleep-hours">Hours slept</label>
+            <input class="input" type="number" id="sleep-hours" min="0" max="24" step="0.25" inputmode="decimal" placeholder="7.5">
+          </div>
+          <div class="field">
+            <label class="field-label" for="sleep-quality">Quality</label>
+            <select class="select" id="sleep-quality">
+              <option value="">Not recorded</option>
+              <option value="poor">Poor</option>
+              <option value="fair">Fair</option>
+              <option value="good">Good</option>
+              <option value="great">Great</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="sleep-save">Save sleep</button>
+        <div class="mini-bars" id="sleep-week" aria-label="Sleep hours for the last seven days"></div>
+      </section>
+
+      <!-- Exercise -->
+      <section class="card" aria-labelledby="exercise-title">
+        <div class="card-head">
+          <h2 class="card-title" id="exercise-title"><svg class="icon icon-inline" aria-hidden="true"><use href="#i-shoe"/></svg> Movement</h2>
+        </div>
+        <form id="exercise-form" class="inline-form" novalidate>
+          <div class="field grow">
+            <label class="field-label" for="exercise-type">Activity</label>
+            <input class="input" type="text" id="exercise-type" maxlength="40" placeholder="Walk, yoga, run…">
+          </div>
+          <div class="field field-narrow">
+            <label class="field-label" for="exercise-minutes">Minutes</label>
+            <input class="input" type="number" id="exercise-minutes" min="1" max="600" step="1" inputmode="numeric" placeholder="30">
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Add</button>
+        </form>
+        <ul class="log-list" id="exercise-list"></ul>
+      </section>
+
+      <!-- Medication -->
+      <section class="card" aria-labelledby="med-title">
+        <div class="card-head">
+          <h2 class="card-title" id="med-title"><svg class="icon icon-inline" aria-hidden="true"><use href="#i-pill"/></svg> Medication</h2>
+          <button class="btn btn-ghost btn-sm" id="med-add-btn">Add</button>
+        </div>
+        <div id="med-schedule"></div>
+        <h3 class="card-subtitle">Today's doses</h3>
+        <div id="med-today"></div>
+      </section>
+
+      <!-- Habits -->
+      <section class="card" aria-labelledby="habits-title">
+        <div class="card-head">
+          <h2 class="card-title" id="habits-title"><svg class="icon icon-inline" aria-hidden="true"><use href="#i-star"/></svg> Daily habits</h2>
+        </div>
+        <div id="habits-list"></div>
+      </section>
+
+      <!-- Self-care -->
+      <section class="card" aria-labelledby="selfcare-title">
+        <div class="card-head">
+          <h2 class="card-title" id="selfcare-title"><svg class="icon icon-inline" aria-hidden="true"><use href="#i-flower"/></svg> Self-care checklist</h2>
+          <span class="pill" id="selfcare-pill">0 / 0</span>
+        </div>
+        <div id="selfcare-list"></div>
+      </section>
+
+      <!-- Mood -->
+      <section class="card" aria-labelledby="mood-title">
+        <div class="card-head">
+          <h2 class="card-title" id="mood-title"><svg class="icon icon-inline" aria-hidden="true"><use href="#i-heart"/></svg> Mood check-in</h2>
+        </div>
+        <div class="mood-grid mood-grid-sm" id="wellness-mood" role="radiogroup" aria-label="Mood check-in"></div>
+      </section>
+    </section>
+
+    <!-- ================= INSIGHTS ================= -->
+    <section id="view-insights" class="view" data-view="insights" aria-labelledby="insights-heading" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="insights-heading">Insights</h1>
+        <span class="pill pill-soft" id="insights-confidence-pill">—</span>
+      </div>
+      <div id="insights-stats"></div>
+      <section class="card" aria-labelledby="chart-cycle-title">
+        <div class="card-head">
+          <h2 class="card-title" id="chart-cycle-title">Cycle length history</h2>
+          <span class="pill pill-soft" id="cycle-chart-unit">days</span>
+        </div>
+        <div class="chart-wrap" id="cycle-length-chart"></div>
+      </section>
+      <section class="card" aria-labelledby="chart-symptom-title">
+        <div class="card-head">
+          <h2 class="card-title" id="chart-symptom-title">Symptom frequency</h2>
+        </div>
+        <div id="symptom-chart"></div>
+      </section>
+      <section class="card" aria-labelledby="chart-mood-title">
+        <div class="card-head">
+          <h2 class="card-title" id="chart-mood-title">Mood trend</h2>
+          <span class="pill pill-soft">Last 14 entries</span>
+        </div>
+        <div class="chart-wrap" id="mood-chart"></div>
+      </section>
+      <section class="card" aria-labelledby="period-chart-title">
+        <div class="card-head">
+          <h2 class="card-title" id="period-chart-title">Period duration</h2>
+        </div>
+        <div class="chart-wrap" id="period-duration-chart"></div>
+      </section>
+      <section class="card" aria-labelledby="summaries-title">
+        <div class="card-head">
+          <h2 class="card-title" id="summaries-title">Summaries</h2>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Summary period" id="summary-tabs">
+          <button class="segmented-btn is-active" role="tab" aria-selected="true" data-summary="month" id="sum-tab-month">Month</button>
+          <button class="segmented-btn" role="tab" aria-selected="false" data-summary="year" id="sum-tab-year">Year</button>
+        </div>
+        <div id="summary-content"></div>
+      </section>
+      <div class="card card-note" id="insights-disclaimer"></div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section id="view-settings" class="view" data-view="settings" aria-labelledby="settings-heading" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="settings-heading">Settings</h1>
+      </div>
+
+      <section class="card" aria-labelledby="set-cycle-title">
+        <h2 class="card-title" id="set-cycle-title">Cycle setup</h2>
+        <form id="settings-cycle-form" class="stack-gap-sm" novalidate>
+          <div class="field">
+            <label class="field-label" for="set-lmp">First day of your last period</label>
+            <input class="input" type="date" id="set-lmp">
+            <p class="field-hint">Used only for estimates until you log real periods.</p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="set-cycle-length">Average cycle length (days)</label>
+              <input class="input" type="number" id="set-cycle-length" min="15" max="60" step="1" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label class="field-label" for="set-period-length">Bleeding duration (days)</label>
+              <input class="input" type="number" id="set-period-length" min="1" max="14" step="1" inputmode="numeric">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="set-luteal">Luteal phase length (days)</label>
+            <input class="input" type="number" id="set-luteal" min="9" max="17" step="1" inputmode="numeric">
+            <p class="field-hint">Ovulation is estimated as next period minus this many days. Typical range is 11–16 days.</p>
+          </div>
+          <p class="field-error" id="settings-cycle-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Save cycle settings</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="set-reminders-title">
+        <h2 class="card-title" id="set-reminders-title">Reminders</h2>
+        <div class="notif-status" id="notif-status"></div>
+        <div class="toggle-list" id="reminder-toggles"></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="set-quiet-start">Quiet hours start</label>
+            <input class="input" type="time" id="set-quiet-start">
+          </div>
+          <div class="field">
+            <label class="field-label" for="set-quiet-end">Quiet hours end</label>
+            <input class="input" type="time" id="set-quiet-end">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="set-reminder-time">Daily reminder time</label>
+          <input class="input" type="time" id="set-reminder-time">
+        </div>
+        <p class="field-hint">Notifications can only be sent while Luna is open in a tab. Browsers do not allow a closed web app to schedule background alerts.</p>
+      </section>
+
+      <section class="card" aria-labelledby="set-look-title">
+        <h2 class="card-title" id="set-look-title">Appearance</h2>
+        <div class="field">
+          <span class="field-label" id="theme-label">Theme</span>
+          <div class="segmented segmented-3" role="radiogroup" aria-labelledby="theme-label" id="theme-options">
+            <button class="segmented-btn" role="radio" aria-checked="false" data-theme-value="light">Light</button>
+            <button class="segmented-btn" role="radio" aria-checked="false" data-theme-value="dark">Dark</button>
+            <button class="segmented-btn" role="radio" aria-checked="false" data-theme-value="system">System</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" id="font-label">Text size</span>
+          <div class="segmented segmented-4" role="radiogroup" aria-labelledby="font-label" id="font-options">
+            <button class="segmented-btn" role="radio" aria-checked="false" data-font-value="small">Small</button>
+            <button class="segmented-btn" role="radio" aria-checked="false" data-font-value="normal">Normal</button>
+            <button class="segmented-btn" role="radio" aria-checked="false" data-font-value="large">Large</button>
+            <button class="segmented-btn" role="radio" aria-checked="false" data-font-value="xlarge">XL</button>
+          </div>
+        </div>
+        <div class="toggle-list">
+          <label class="toggle-row"><span>Reduce motion</span><input type="checkbox" id="set-reduce-motion" class="switch"></label>
+          <label class="toggle-row"><span>High contrast labels</span><input type="checkbox" id="set-high-contrast" class="switch"></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="set-privacy-title">
+        <h2 class="card-title" id="set-privacy-title">Privacy &amp; security</h2>
+        <div class="privacy-facts">
+          <p><svg class="icon icon-inline" aria-hidden="true"><use href="#i-check"/></svg> No account, no sign-in, no analytics, no trackers.</p>
+          <p><svg class="icon icon-inline" aria-hidden="true"><use href="#i-check"/></svg> Nothing is uploaded. Luna makes no network requests.</p>
+          <p><svg class="icon icon-inline" aria-hidden="true"><use href="#i-check"/></svg> Records live in this browser's IndexedDB on this device.</p>
+        </div>
+        <div class="toggle-list">
+          <label class="toggle-row"><span>PIN lock</span><input type="checkbox" id="set-pin-enabled" class="switch"></label>
+        </div>
+        <div id="pin-settings"></div>
+        <div class="field" id="auto-lock-wrap">
+          <label class="field-label" for="set-auto-lock">Auto-lock after</label>
+          <select class="select" id="set-auto-lock">
+            <option value="0">Immediately when leaving</option>
+            <option value="1">1 minute</option>
+            <option value="5">5 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="never">Only when I lock manually</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="set-data-title">
+        <h2 class="card-title" id="set-data-title">Your data</h2>
+        <p class="field-hint" id="data-summary">—</p>
+        <div class="btn-stack">
+          <button class="btn btn-soft btn-block" id="btn-export">
+            <svg class="icon icon-inline" aria-hidden="true"><use href="#i-download"/></svg> Export JSON backup
+          </button>
+          <button class="btn btn-soft btn-block" id="btn-import">
+            <svg class="icon icon-inline" aria-hidden="true"><use href="#i-upload"/></svg> Import from backup
+          </button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+          <button class="btn btn-danger btn-block" id="btn-delete-all">
+            <svg class="icon icon-inline" aria-hidden="true"><use href="#i-trash"/></svg> Delete all personal data
+          </button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="set-a11y-title">
+        <h2 class="card-title" id="set-a11y-title">Accessibility</h2>
+        <div class="toggle-list">
+          <label class="toggle-row"><span>Larger tap targets</span><input type="checkbox" id="set-large-targets" class="switch"></label>
+          <label class="toggle-row"><span>Show written labels on calendar colours</span><input type="checkbox" id="set-cal-labels" class="switch"></label>
+        </div>
+        <p class="field-hint">Luna respects your system's reduced-motion and dark-mode preferences by default.</p>
+      </section>
+
+      <section class="card" aria-labelledby="set-about-title">
+        <h2 class="card-title" id="set-about-title">About Luna</h2>
+        <dl class="about-list">
+          <div><dt>Version</dt><dd id="about-version">1.0.0</dd></div>
+          <div><dt>Storage</dt><dd id="about-storage">Checking…</dd></div>
+          <div><dt>Offline cache</dt><dd id="about-sw">Checking…</dd></div>
+          <div><dt>Install status</dt><dd id="about-install">—</dd></div>
+        </dl>
+        <p class="field-hint">Luna is an educational tracking tool. It does not diagnose conditions, confirm pregnancy, or prevent pregnancy.</p>
+        <button class="btn btn-ghost btn-sm" id="btn-rerun-setup">Run first-time setup again</button>
+        <button class="btn btn-ghost btn-sm" id="btn-clear-setup-flag">Clear setup flag</button>
+      </section>
+
+      <p class="app-footnote">Made with care for your privacy. Luna never sends your data anywhere.</p>
+    </section>
+  </main>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="bottom-nav-inner" id="bottom-nav">
+      <button class="nav-item" data-route="home" aria-current="page">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-home"/></svg>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" data-route="calendar">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+        <span class="nav-label">Calendar</span>
+      </button>
+      <button class="nav-item" data-route="cycle">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-cycle"/></svg>
+        <span class="nav-label">Cycle</span>
+      </button>
+      <button class="nav-item" data-route="journal">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-journal"/></svg>
+        <span class="nav-label">Journal</span>
+      </button>
+      <button class="nav-item" data-route="wellness">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-wellness"/></svg>
+        <span class="nav-label">Wellness</span>
+      </button>
+      <button class="nav-item" data-route="insights">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-insights"/></svg>
+        <span class="nav-label">Insights</span>
+      </button>
+      <button class="nav-item" data-route="settings">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-settings"/></svg>
+        <span class="nav-label">Settings</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+
+<script src="js/database.js"></script>
+<script src="js/cycle.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/wellness.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/reminders.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

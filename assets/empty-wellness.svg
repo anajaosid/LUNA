@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="No wellness data yet">
+  <path d="M100 128s-44-26-44-58a24 24 0 0 1 44-12 24 24 0 0 1 44 12c0 32-44 58-44 58z" fill="#FDEFF3" stroke="#E8C4CE" stroke-width="3"/>
+  <path d="M74 74c0-8 6-14 14-14" stroke="#F2B8C6" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M148 36a11 11 0 1 0 0-20 13 13 0 0 1 0 20z" fill="#C9B8E8"/>
+  <circle cx="50" cy="40" r="3" fill="#F2B8C6"/>
+</svg>
