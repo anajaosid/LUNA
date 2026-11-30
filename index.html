@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Luna</title>
+  <title>Luna — Period &amp; Cycle Tracker</title>
   <meta name="description" content="Luna is a private, offline-first menstrual health and period tracker. Your data stays on your device.">
   <meta name="theme-color" content="#FFF8F5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1A1418" media="(prefers-color-scheme: dark)">
@@ -79,6 +79,7 @@
 </div>
 
 <div class="app-shell" id="app-shell" hidden>
+
   <!-- ============ HEADER ============ -->
   <header class="app-header" id="app-header">
     <div class="header-brand">
@@ -525,6 +526,14 @@
           </div>
         </div>
         <div class="field">
+          <span class="field-label" id="font-style-label">Text style</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="font-style-label" id="font-style-options">
+            <button class="segmented-btn" role="radio" aria-checked="false" data-font-style-value="classic">Classic</button>
+            <button class="segmented-btn" role="radio" aria-checked="false" data-font-style-value="girly">Girly serif</button>
+          </div>
+          <p class="field-hint">Girly serif uses Luna's bundled Playfair Display typeface — it works offline.</p>
+        </div>
+        <div class="field">
           <span class="field-label" id="font-label">Text size</span>
           <div class="segmented segmented-4" role="radiogroup" aria-labelledby="font-label" id="font-options">
             <button class="segmented-btn" role="radio" aria-checked="false" data-font-value="small">Small</button>
@@ -593,16 +602,18 @@
         <h2 class="card-title" id="set-about-title">About Luna</h2>
         <dl class="about-list">
           <div><dt>Version</dt><dd id="about-version">1.0.0</dd></div>
+          <div><dt>Created by</dt><dd>Sid Anajao</dd></div>
           <div><dt>Storage</dt><dd id="about-storage">Checking…</dd></div>
           <div><dt>Offline cache</dt><dd id="about-sw">Checking…</dd></div>
-          <div><dt>Install status</dt><dd id="about-install">—</dd></div>
         </dl>
         <p class="field-hint">Luna is an educational tracking tool. It does not diagnose conditions, confirm pregnancy, or prevent pregnancy.</p>
-        <button class="btn btn-ghost btn-sm" id="btn-rerun-setup">Run first-time setup again</button>
-        <button class="btn btn-ghost btn-sm" id="btn-clear-setup-flag">Clear setup flag</button>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" id="btn-rerun-setup">Run setup again</button>
+          <button class="btn btn-ghost btn-sm" id="btn-clear-setup-flag">Clear setup flag</button>
+        </div>
       </section>
 
-      <p class="app-footnote">Made with care for your privacy. Luna never sends your data anywhere.</p>
+      <p class="app-footnote">Luna — created by Sid Anajao. Made with care for your privacy; it never sends your data anywhere.</p>
     </section>
   </main>
 

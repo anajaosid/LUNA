@@ -2,6 +2,8 @@
 
 **A private, offline-first menstrual health app. No accounts, no servers, no trackers, no AI.**
 
+*Created by **Sid Anajao**.*
+
 Luna is a complete Progressive Web App built with plain HTML5, CSS3 and vanilla JavaScript.
 Everything it knows lives in your browser's IndexedDB on your own device. Once installed it
 works with no network connection at all — and it never makes a network request of its own.
@@ -21,15 +23,16 @@ works with no network connection at all — and it never makes a network request
 4. [Deploy to GitHub Pages](#deploy-to-github-pages)
 5. [Install on Android](#install-on-android)
 6. [Test offline mode](#test-offline-mode)
-7. [Backup and restore](#backup-and-restore)
-8. [Privacy and data](#privacy-and-data)
-9. [How predictions work](#how-predictions-work)
-10. [Reminders and their limits](#reminders-and-their-limits)
-11. [Updating a deployed copy](#updating-a-deployed-copy)
-12. [Troubleshooting](#troubleshooting)
-13. [Accessibility](#accessibility)
-14. [Browser support](#browser-support)
-15. [Medical disclaimer](#medical-disclaimer)
+7. [Package it as an APK](#package-it-as-an-apk-optional)
+8. [Backup and restore](#backup-and-restore)
+9. [Privacy and data](#privacy-and-data)
+10. [How predictions work](#how-predictions-work)
+11. [Reminders and their limits](#reminders-and-their-limits)
+12. [Updating a deployed copy](#updating-a-deployed-copy)
+13. [Troubleshooting](#troubleshooting)
+14. [Accessibility](#accessibility)
+15. [Browser support](#browser-support)
+16. [Medical disclaimer](#medical-disclaimer)
 
 ---
 
@@ -93,8 +96,9 @@ works with no network connection at all — and it never makes a network request
 - Optional 4–8 digit PIN lock with automatic lock timeout.
 - JSON export/import with validation and merge-or-replace restore.
 - Delete individual records or all personal data.
-- First-time setup wizard, cycle configuration, theme (light/dark/system), four text sizes,
-  reduced motion, high-contrast labels, larger tap targets.
+- First-time setup wizard, cycle configuration, theme (light/dark/system), a "girly serif"
+  text style with its typeface bundled for offline use, four text sizes, reduced motion,
+  high-contrast labels, larger tap targets.
 
 ---
 
@@ -124,11 +128,17 @@ luna/
     ├── icon-192.png        # PWA icons
     ├── icon-512.png
     ├── icon-maskable-512.png
-    └── empty-*.svg         # Empty-state illustrations
+    ├── empty-*.svg         # Empty-state illustrations
+    └── fonts/              # Playfair Display + Caveat (SIL OFL), bundled — no CDN
+        ├── playfair-display.woff2
+        ├── playfair-display-italic.woff2
+        ├── caveat.woff2
+        └── OFL.txt         # Font licence
 ```
 
 There is **no build step, no package manager, no framework and no external dependency**.
-Every file is served exactly as written. Nothing loads from a CDN.
+Every file is served exactly as written. Nothing loads from a CDN — including the two
+typefaces, which are bundled in `assets/fonts/` under the SIL Open Font License.
 
 ---
 
@@ -220,8 +230,8 @@ The app is then served at `https://<username>.github.io/`.
 3. Tap **Add to Home screen** / **Install app** (wording varies by version).
 4. Confirm. Luna opens in its own window with the moon icon, no browser bars.
 
-You can also install from inside the app: **Settings → About Luna → Install Luna on this device**
-(the button only appears when the browser offers an install prompt).
+Install through the browser's own menu — Luna does not need an in-app install button, and
+**Settings → About Luna** simply reports the version, storage use and offline-cache state.
 
 **After installing**
 
@@ -236,6 +246,54 @@ You can also install from inside the app: **Settings → About Luna → Install 
 called *Add page to* → *Home screen*.
 
 ---
+
+## Package it as an APK (optional)
+
+A browser install is enough — the home-screen shortcut *is* the app, and it already works
+offline. If you want a real `.apk` to sideload or share, wrap the **hosted** PWA. The APK is only
+a shell around your Pages URL, so the same rules apply: **the first launch needs a network
+connection**, every launch after that works fully offline from the service-worker cache.
+
+### Option 1 — Trusted Web Activity (recommended)
+
+1. Deploy Luna to GitHub Pages first (see above) and open it once on the phone to confirm it works.
+2. Go to **[pwabuilder.com](https://www.pwabuilder.com)**, paste your Luna URL, let it analyse the
+   manifest and service worker, then choose **Package for stores → Android**.
+3. Pick **Trusted Web Activity**, set the package ID (for example `io.github.yourname.luna`) and
+   download the zip. It contains the APK/AAB, a signing key and `assetlinks.json`.
+4. Publish the Digital Asset Links file so Android hides the browser bar. It must live at
+   `https://<username>.github.io/.well-known/assetlinks.json` — that means a **separate repository**
+   at the domain root (a project site under `/<repo>/` cannot own `/.well-known/`).
+   Commit Luna's `.nojekyll` there too: GitHub Pages runs Jekyll by default, and Jekyll refuses to
+   publish folders whose names start with a dot.
+5. Install the APK, open it once online, then test in airplane mode.
+
+### Option 2 — WebView wrapper with a bundled copy
+
+PWABuilder's WebView package (and similar wrappers such as Median/GoNative) copies Luna's files
+*inside* the APK, so it can start with no network at all. Trade-offs: it is not verified against
+your site's origin, it has no address-bar hiding, service-worker updates are not used (you rebuild
+the APK to ship changes), and notification behaviour depends on the wrapper.
+
+### What still works, and what to watch
+
+| | Trusted Web Activity | WebView wrapper |
+| --- | --- | --- |
+| First launch with no network | ❌ needs one online load | ✅ bundled assets |
+| After the first load, offline | ✅ full | ✅ full |
+| IndexedDB records | ✅ stored under the Pages origin in Chrome | ✅ stored inside the app |
+| Service-worker updates | ✅ automatic | ❌ ship a new APK |
+| Notifications while open | ✅ | ⚠️ wrapper-dependent |
+| Install from the browser menu | ✅ still available | ❌ APK only |
+
+- **Records live with the origin, not the APK.** In a TWA they sit in Chrome's storage for
+  `https://<username>.github.io`. Clearing Chrome's site data, uninstalling Chrome, or moving the
+  app to another domain means a fresh, empty database — **export a JSON backup first** (Settings →
+  Your data → Export JSON backup).
+- **Never delete the hosted site.** The service worker needs the URL to stay reachable for future
+  updates and for anyone installing fresh; the cached copy alone will not survive a cache wipe.
+- If you change the URL, the host, or `http`→`https`, that is a different origin with empty data.
+- Keep `.nojekyll` in the repo whatever you wrap — it keeps asset paths and `.well-known/` intact.
 
 ## Test offline mode
 
@@ -362,13 +420,40 @@ in a tab**. It schedules nothing in the background:
 
 ## Updating a deployed copy
 
-1. Replace the changed files in the repository and push.
-2. Open `service-worker.js` and bump the cache name, e.g. `luna-v1` → `luna-v2`. This makes browsers
-   discard the old cache during activation.
-3. In the app, close all Luna tabs and reopen. The new worker installs and takes control
-   (`skipWaiting` + `clients.claim` are enabled, and Luna shows an "app updated" toast).
+**Yes — pushing to the repo is enough. You do not need to do anything else.**
 
-If you ever see stale content after updating, see the troubleshooting entry below.
+GitHub Pages rebuilds in roughly 30–90 seconds after a push, and Luna is built to pick the change
+up on its own:
+
+1. **The page shell is always fresh.** Navigation requests go to the network first (bypassing the
+   browser's HTTP cache), so `index.html` is current whenever you have a connection.
+2. **Everything else refreshes in the background.** CSS, JS, fonts and icons are served from cache
+   instantly and re-fetched at the same time (stale-while-revalidate), so a change to
+   `js/app.js` lands on the **next launch** — at most one extra open.
+3. **New service-worker versions apply by themselves.** When `service-worker.js` changes, the
+   browser installs it, `skipWaiting` + `clients.claim` take over, and the page reloads once so
+   you are immediately on the new version (the very first install never reloads).
+4. **It also checks while running.** Luna re-checks for a new deployment when it regains focus and
+   at most once an hour, so a long-lived installed app does not sit on an old build.
+
+### Forcing an instant update for everyone
+
+If you want every installed copy to refresh in one step — useful after a data-model change — touch
+`service-worker.js` and bump the cache name:
+
+```js
+const CACHE_VERSION = 'luna-v1';   // → 'luna-v2'
+```
+
+That changes the worker's bytes, so every client installs the new worker, re-downloads all 26
+precached files into the new cache, deletes the old cache on activation, and reloads once.
+
+### What users see
+
+Nothing disruptive: the app opens at the same speed offline or online, and the single reload
+happens in the background. Their records are untouched — a code update never clears IndexedDB.
+
+If you ever see stale content anyway, see the troubleshooting entry below.
 
 ---
 
@@ -428,9 +513,12 @@ If you ever see stale content after updating, see the troubleshooting entry belo
   import the valid ones.
 
 **Stale content after an update**
-- Close every Luna tab, then reopen. Or in DevTools → Application → Service Workers choose
-  *Unregister*, then reload (this does not delete your records).
-- Alternatively bump `CACHE_VERSION` in `service-worker.js` and redeploy.
+- It should refresh by itself on the next launch; open the app twice if the first launch still
+  shows the old build (assets refresh in the background during that first load).
+- On a desktop, hard-reload once (**Ctrl/Cmd + Shift + R**) or in DevTools → Application →
+  Service Workers choose *Unregister*, then reload. Neither deletes your records.
+- To force it for every installed copy at once, bump `CACHE_VERSION` in `service-worker.js` and
+  redeploy.
 
 **Charts look odd on a very narrow screen**
 - Charts are responsive SVG scaled to the card width; rotate to portrait or use a larger text size
@@ -479,4 +567,4 @@ bleeding between periods or after sex, or if your periods stop for three months 
 
 ---
 
-*Luna v1.0.0 — built to keep your data yours.*
+*Luna v1.0.0 — created by **Sid Anajao**. Built to keep your data yours.*

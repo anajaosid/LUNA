@@ -171,6 +171,7 @@ const LunaPrefs = (function () {
     // Appearance
     theme: 'system',
     font: 'normal',
+    fontStyle: 'classic',
     reduceMotion: false,
     highContrast: false,
     largeTargets: false,
@@ -239,6 +240,19 @@ const LunaPrefs = (function () {
   } catch (err) {
     cache = deepClone(DEFAULTS);
   }
+
+  /* Migrate preferences written by older versions. */
+  if (cache.theme !== 'light' && cache.theme !== 'dark' && cache.theme !== 'system') {
+    // Any retired/nonsense theme value falls back to the system theme.
+    cache.theme = 'system';
+  }
+  if (cache.font === 'girly') {
+    // "Girly" used to be a text-size option; it is now a separate text style.
+    cache.font = 'normal';
+    cache.fontStyle = 'girly';
+  }
+  delete cache.reminderMsg;
+  delete cache.reminderSound;
 
   function persist() {
     if (!storage) storage = safeStorage();

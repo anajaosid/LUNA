@@ -21,7 +21,6 @@ const LunaApp = (function () {
     wellnessToday: null,
     ready: false,
     locked: false,
-    installPrompt: null,
     lastActive: Date.now(),
     routeParams: {}
   };
@@ -302,6 +301,7 @@ const LunaApp = (function () {
     const prefs = state.prefs;
     document.documentElement.setAttribute('data-theme', resolveTheme(prefs.theme));
     document.documentElement.setAttribute('data-font', prefs.font || 'normal');
+    document.documentElement.setAttribute('data-font-style', prefs.fontStyle || 'classic');
     document.documentElement.setAttribute('data-motion', prefs.reduceMotion ? 'reduce' : 'normal');
     document.documentElement.setAttribute('data-contrast', prefs.highContrast ? 'high' : 'normal');
     document.documentElement.setAttribute('data-large-targets', prefs.largeTargets ? 'true' : 'false');
@@ -309,8 +309,10 @@ const LunaApp = (function () {
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', resolveTheme(prefs.theme) === 'dark' ? '#1A1418' : '#FFF8F5');
+      const themeName = resolveTheme(prefs.theme);
+      themeMeta.setAttribute('content', themeName === 'dark' ? '#1A1418' : '#FFF8F5');
     }
+
   }
 
   /* ---------------- routing ---------------- */
@@ -771,21 +773,37 @@ const LunaApp = (function () {
   }
 
   /* ---------------- service worker ---------------- */
+  let reloadingForUpdate = false;
+
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol === 'file:') return;
+
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    // When a new worker takes over an app that was already installed, load the
+    // fresh version once. The first-ever install is skipped so nothing reloads
+    // while someone is setting the app up.
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloadingForUpdate) return;
+      reloadingForUpdate = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('service-worker.js', { scope: './' })
+      navigator.serviceWorker.register('service-worker.js', { scope: './', updateViaCache: 'none' })
         .then((registration) => {
-          registration.addEventListener('updatefound', () => {
-            const worker = registration.installing;
-            if (!worker) return;
-            worker.addEventListener('statechange', () => {
-              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-                toast('Luna updated. Reopen the app to use the newest version.', 'ok', { duration: 5000 });
-              }
-            });
+          // Check for a new deployment when the app regains focus, at most hourly.
+          let lastCheck = Date.now();
+          const checkForUpdate = () => {
+            if (Date.now() - lastCheck < 60 * 60 * 1000) return;
+            lastCheck = Date.now();
+            registration.update().catch(() => {});
+          };
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) checkForUpdate();
           });
+          window.setInterval(checkForUpdate, 60 * 60 * 1000);
         })
         .catch((error) => {
           console.warn('Service worker registration failed:', error);
@@ -820,7 +838,7 @@ const LunaApp = (function () {
     if (!main) return;
     main.innerHTML = `
       <section class="view is-active" aria-labelledby="fatal-title">
-        <div class="card stack-4">
+        <div class="card stack-gap">
           <div class="empty-state">
             <img src="./assets/empty-storage.svg" alt="" width="132" height="132" loading="lazy">
             <h1 class="empty-title" id="fatal-title">Luna can’t open its local storage</h1>
@@ -896,11 +914,6 @@ const LunaApp = (function () {
 
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('focus', checkAutoLock);
-    window.addEventListener('beforeinstallprompt', (event) => {
-      event.preventDefault();
-      state.installPrompt = event;
-      if (state.route === 'settings') LunaSettings.render(state);
-    });
 
     // Date-sensitive refresh: check every 30 seconds.
     dayTimer = window.setInterval(checkDayChange, 30000);

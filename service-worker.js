@@ -25,7 +25,10 @@ const PRECACHE_ASSETS = [
   './assets/empty-journal.svg',
   './assets/empty-insights.svg',
   './assets/empty-wellness.svg',
-  './assets/empty-storage.svg'
+  './assets/empty-storage.svg',
+  './assets/fonts/playfair-display.woff2',
+  './assets/fonts/playfair-display-italic.woff2',
+  './assets/fonts/caveat.woff2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -55,7 +58,9 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      // `no-cache` forces a revalidation with the server so a new deployment is
+      // never masked by the browser's own HTTP cache (Pages sends max-age=600).
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           const copy = response.clone();
           caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
@@ -66,16 +71,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Static assets: stale-while-revalidate.
+  // The cached copy is served instantly (so the app opens offline and instantly),
+  // and the same request is also refreshed in the background, which means a new
+  // deployment replaces old files on the next launch without any manual version bump.
+  const networkUpdate = fetch(new Request(request, { cache: 'no-cache' })).then((response) => {
+    if (response && response.ok && response.type === 'basic') {
+      const copy = response.clone();
+      caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+    }
+    return response;
+  });
+
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response && response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      }).catch(() => {
+      return networkUpdate.catch(() => {
         if (request.destination === 'image' || request.destination === 'font') {
           return new Response('', { status: 504, statusText: 'Offline' });
         }
@@ -83,4 +94,5 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+  event.waitUntil(networkUpdate.catch(() => {}));
 });

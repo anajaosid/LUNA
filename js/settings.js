@@ -196,6 +196,7 @@ const LunaSettings = (function () {
       quietStart.value = quiet.start;
       quietStart.onchange = () => updateQuiet();
     }
+
     if (quietEnd) {
       quietEnd.value = quiet.end;
       quietEnd.onchange = () => updateQuiet();
@@ -265,6 +266,7 @@ const LunaSettings = (function () {
     const prefs = state.prefs;
     const themeRoot = document.getElementById('theme-options');
     const fontRoot = document.getElementById('font-options');
+    const fontStyleRoot = document.getElementById('font-style-options');
 
     if (themeRoot) {
       themeRoot.querySelectorAll('[data-theme-value]').forEach((btn) => {
@@ -273,6 +275,20 @@ const LunaSettings = (function () {
         btn.setAttribute('aria-checked', String(active));
         btn.onclick = () => {
           LunaPrefs.set('theme', btn.dataset.themeValue);
+          LunaApp.state.prefs = LunaPrefs.all();
+          LunaApp.applyAppearance();
+          LunaApp.render();
+        };
+      });
+    }
+
+    if (fontStyleRoot) {
+      fontStyleRoot.querySelectorAll('[data-font-style-value]').forEach((btn) => {
+        const active = (prefs.fontStyle || 'classic') === btn.dataset.fontStyleValue;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-checked', String(active));
+        btn.onclick = () => {
+          LunaPrefs.set('fontStyle', btn.dataset.fontStyleValue);
           LunaApp.state.prefs = LunaPrefs.all();
           LunaApp.applyAppearance();
           LunaApp.render();
@@ -714,43 +730,6 @@ const LunaSettings = (function () {
       if (!('serviceWorker' in navigator)) sw.textContent = 'Not supported by this browser';
       else if (location.protocol === 'file:') sw.textContent = 'Unavailable over file://';
       else sw.textContent = navigator.serviceWorker.controller ? 'Active — offline ready' : 'Registering…';
-    }
-
-    const install = document.getElementById('about-install');
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (install) {
-      install.textContent = standalone
-        ? 'Installed as an app'
-        : LunaApp.state.installPrompt
-          ? 'Available'
-          : 'Running in browser tab';
-    }
-
-    // Inject an install button once, only when it can do something.
-    let installBtn = document.getElementById('about-install-btn');
-    const aboutSection = document.getElementById('set-about-title');
-    if (aboutSection && aboutSection.closest('.card')) {
-      const card = aboutSection.closest('.card');
-      if (LunaApp.state.installPrompt && !standalone) {
-        if (!installBtn) {
-          installBtn = document.createElement('button');
-          installBtn.id = 'about-install-btn';
-          installBtn.className = 'btn btn-primary btn-sm mt-3';
-          installBtn.textContent = 'Install Luna on this device';
-          card.appendChild(installBtn);
-        }
-        installBtn.onclick = async () => {
-          const prompt = LunaApp.state.installPrompt;
-          if (!prompt) return;
-          prompt.prompt();
-          const choice = await prompt.userChoice;
-          LunaApp.state.installPrompt = null;
-          LunaApp.toast(choice.outcome === 'accepted' ? 'Luna installed.' : 'Install dismissed.', choice.outcome === 'accepted' ? 'ok' : 'info');
-          LunaApp.render();
-        };
-      } else if (installBtn) {
-        installBtn.remove();
-      }
     }
   }
 
